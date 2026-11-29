@@ -15,8 +15,8 @@ em++ -std=c++17 -O3 -flto -ffast-math \
   -sUSE_SDL_MIXER=2 \
   -sSDL2_MIXER_FORMATS='["mp3"]' \
   -sALLOW_MEMORY_GROWTH=1 \
-  -sINITIAL_MEMORY=67108864 \
-  -sMAXIMUM_MEMORY=536870912 \
+  -sINITIAL_MEMORY=134217728 \
+  -sMAXIMUM_MEMORY=1073741824 \
   -sFORCE_FILESYSTEM=1 \
   -sASSERTIONS=1 \
   --preload-file uttto/assets@/assets \

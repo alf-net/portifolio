@@ -48,7 +48,13 @@ public:
 	//vector<Chunk*> storedChunks = {};
 	//vector<Chunk*> loadedChunks = {};
 	int chunkSize = 64 * 8;
+#ifdef __EMSCRIPTEN__
+	// The browser only needs nearby chunks for the 216px raycast view. Keeping
+	// the native radius of 8 would eagerly allocate a 17x17 chunk grid.
+	double simulationRadius = 3;
+#else
 	double simulationRadius = 8;
+#endif
 
 	int storedChunkOffsetX = 0;
 	int storedChunkOffsetY = 0;
