@@ -142,6 +142,7 @@
     const debugCopy = document.getElementById('debug-copy');
     const debugClear = document.getElementById('debug-clear');
     const debugLines = [];
+    const debugStorageKey = 'uttto-debug-log';
     const startedAt = performance.now();
     const nativeConsole = {
       log: console.log.bind(console),
@@ -173,6 +174,12 @@
       debugLog.scrollTop = debugLog.scrollHeight;
       debugSummary.textContent = `${debugLines.length} messages | ${frameCount} reported frames`;
       debugState.textContent = level === 'error' || level === 'uncaught' || level === 'abort' ? 'ERROR' : (runtimeReady ? 'running' : 'booting');
+      try {
+        localStorage.setItem(debugStorageKey, debugLines.join('\n'));
+        localStorage.setItem(`${debugStorageKey}-updated`, new Date().toISOString());
+      } catch (_) {
+        // Diagnostics should never prevent the game from starting in private mode.
+      }
       if (level === 'error' || level === 'uncaught' || level === 'abort' || level === 'stderr') {
         debugPanel.classList.add('has-error');
         setDebugOpen(true);
