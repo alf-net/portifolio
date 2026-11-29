@@ -45,7 +45,7 @@ Move* Move::clone() const
 }
 
 
-ShootProjectile::ShootProjectile(Entity* caster = nullptr) { //already uses the default constructor beforehand
+ShootProjectile::ShootProjectile(Entity* caster) { //already uses the default constructor beforehand
     name = "Projectile";
     this->caster = caster;
     this->game = caster->game;
@@ -53,7 +53,7 @@ ShootProjectile::ShootProjectile(Entity* caster = nullptr) { //already uses the 
     energyCost = 5;
 }
 
-FireStorm::FireStorm(Entity* caster = nullptr) { //already uses the default constructor beforehand
+FireStorm::FireStorm(Entity* caster) { //already uses the default constructor beforehand
     name = "Fire Storm";
 	surface = redFireballSurface;
     soundEffect = Mix_LoadWAV("assets/audio/fire.wav");
@@ -61,7 +61,7 @@ FireStorm::FireStorm(Entity* caster = nullptr) { //already uses the default cons
     energyCost = 30;
 }
 
-FireHelix::FireHelix(Entity* caster = nullptr) { //already uses the default constructor beforehand
+FireHelix::FireHelix(Entity* caster) { //already uses the default constructor beforehand
     name = "Fire Helix";
     this->caster = caster;
     frameCount = 0;
@@ -69,7 +69,7 @@ FireHelix::FireHelix(Entity* caster = nullptr) { //already uses the default cons
     //this->game = caster->game;
 }
 
-MeteorShower::MeteorShower(Entity* caster = nullptr) { //already uses the default constructor beforehand
+MeteorShower::MeteorShower(Entity* caster) { //already uses the default constructor beforehand
     name = "Meteor Shower";
     this->caster = caster;
     frameCount = 0;
@@ -78,7 +78,7 @@ MeteorShower::MeteorShower(Entity* caster = nullptr) { //already uses the defaul
     //this->game = caster->game;
 }
 
-Teleport::Teleport(Entity* caster = nullptr) { //already uses the default constructor beforehand
+Teleport::Teleport(Entity* caster) { //already uses the default constructor beforehand
     name = "Teleport";
     this->caster = caster;
     e = nullptr;
@@ -86,12 +86,12 @@ Teleport::Teleport(Entity* caster = nullptr) { //already uses the default constr
     energyCost = 20;
 }
 
-ThrownProjectile::ThrownProjectile(Entity* caster = nullptr) { //already uses the default constructor beforehand
+ThrownProjectile::ThrownProjectile(Entity* caster) { //already uses the default constructor beforehand
     name = "Throw";
     this->caster = caster;
 }
 
-SuperFireStorm::SuperFireStorm(Entity* caster = nullptr) { //already uses the default constructor beforehand
+SuperFireStorm::SuperFireStorm(Entity* caster) { //already uses the default constructor beforehand
     name = "Super Fire Storm";
     surface = SDL_ConvertSurfaceFormat(SDL_LoadBMP("assets/entity/redfireball.bmp"), SDL_PIXELFORMAT_RGBA8888, 0);
     soundEffect = Mix_LoadWAV("assets/audio/fire.wav");
@@ -100,7 +100,7 @@ SuperFireStorm::SuperFireStorm(Entity* caster = nullptr) { //already uses the de
     energyCost = 50;
 }
 
-Force::Force(Entity* caster = nullptr) {
+Force::Force(Entity* caster) {
 	name = "Force";
 	this->caster = caster;
     energyCost = 16;
@@ -109,7 +109,7 @@ Force::Force(Entity* caster = nullptr) {
 	surface = SDL_ConvertSurfaceFormat(SDL_LoadBMP("assets/entity/bluefireline.bmp"), SDL_PIXELFORMAT_RGBA8888, 0);
 }
 
-Cyclone::Cyclone(Entity* caster = nullptr) {
+Cyclone::Cyclone(Entity* caster) {
     name = "Cyclone";
     this->caster = caster;
     energyCost = 30;
@@ -118,7 +118,7 @@ Cyclone::Cyclone(Entity* caster = nullptr) {
 	surface = SDL_ConvertSurfaceFormat(SDL_LoadBMP("assets/entity/bluefireline.bmp"), SDL_PIXELFORMAT_RGBA8888, 0);
 }
 
-HomingProjectile::HomingProjectile(Entity* caster = nullptr) {
+HomingProjectile::HomingProjectile(Entity* caster) {
     name = "Homing Projectile";
     this->caster = caster;
     this->game = caster->game;
