@@ -1071,6 +1071,9 @@ void Game::drawEntities(SDL_Renderer*, Chunk* chunk) {
         spriteColumn = SCREENWIDTH * (1 - ((eTheta - (M_PI - HALFFOV)) / ((M_PI + HALFFOV) - (M_PI - HALFFOV)))); //what
 
         finalDist = abs(entities[i]->zDist * cos(clamp(eTheta, M_PI - HALFFOV, M_PI + HALFFOV))); //perpendicular distance
+        if (!std::isfinite(finalDist) || finalDist <= 0.0001) {
+            continue;
+        }
 
         if (entities[i]->flashCounter > 0) {
             shade = 255;
@@ -1084,16 +1087,33 @@ void Game::drawEntities(SDL_Renderer*, Chunk* chunk) {
             else if (shade < 0) { shade = 0; }
         }
 
-        //spriteHeight
-        spriteHeight = (int)((entities[i]->entityHeight / finalDist) * PLANEDIST);
-        spriteWidth = (double)entities[i]->srcWidth * ((double)spriteHeight / (double)(entities[i]->srcHeight));
+        // Keep projections bounded. A sprite at or extremely near the camera
+        // can otherwise produce a huge destination rectangle and stall the
+        // browser while the slice buffer is rasterized.
+        const double projectedHeight = (entities[i]->entityHeight / finalDist) * PLANEDIST;
+        if (!std::isfinite(projectedHeight) || projectedHeight <= 0) {
+            continue;
+        }
+        spriteHeight = static_cast<int>(std::clamp(
+            projectedHeight, 1.0, static_cast<double>(SCREENHEIGHT * 4)));
+        const double projectedWidth = static_cast<double>(entities[i]->srcWidth) *
+            (static_cast<double>(spriteHeight) /
+             std::max(1, entities[i]->srcHeight));
+        if (!std::isfinite(projectedWidth) || projectedWidth <= 0) {
+            continue;
+        }
+        spriteWidth = std::clamp(
+            projectedWidth, 1.0, static_cast<double>(SCREENWIDTH * 4));
 
         //if entity were a cube slice touching the floor, what would bottom be?
         dstRect = { spriteColumn - spriteWidth / 2, SCREENHEIGHT / 2 + ((int)(((cameraZ*2 + entities[i]->yBottom) / finalDist) * PLANEDIST) / 2) - spriteHeight, spriteWidth, spriteHeight };
 
         //loop over columns and add slices of entity
-        for (int x = dstRect.x; x < dstRect.x + dstRect.w; x++) {
-            if (x < sliceBuffer.size() && x >= 0 && sliceBuffer[x].size() < 5128) {
+        const long long rawXEnd = static_cast<long long>(dstRect.x) + dstRect.w;
+        const int xStart = std::max(0, dstRect.x);
+        const int xEnd = static_cast<int>(std::min<long long>(SCREENWIDTH, rawXEnd));
+        for (int x = xStart; x < xEnd; x++) {
+            if (sliceBuffer[x].size() < 5128) {
                 sliceBuffer[x].push_back(new Slice(finalDist,
                     //x position
                     (int)(((double)(x - dstRect.x) / dstRect.w) * entities[i]->srcWidth) + (entities[i]->srcWidth * entities[i]->spriteColumn),
@@ -1289,15 +1309,20 @@ void Game::drawSliceOnPixels(Slice* slice) {
     SDL_Surface* src = slice->srcSurface;
     srcRect = slice->srcRect;
     dstRect = slice->dstRect;
+    if (dstRect.w <= 0 || dstRect.h <= 0) return;
     int srcColumn = slice->screenPos; // this is the source X column passed into the Slice
     shade = slice->shade;
 
+    // Clip the vertical loop before iterating. This keeps a very tall but
+    // mostly off-screen projection from turning into millions of skipped
+    // iterations in WebAssembly.
+    const int firstK = std::max(0, -dstRect.y);
+    const int lastK = std::min(dstRect.h, SCREENHEIGHT - dstRect.y);
+    if (firstK >= lastK) return;
+
     // assume 32-bit surfaces (4 bytes per pixel)
-    for (int k = 0; k < dstRect.h; k++) {
-        // skip iterations above/below screen
+    for (int k = firstK; k < lastK; k++) {
         int screenY = dstRect.y + k;
-        if (screenY < 0) continue;
-        if (screenY >= SCREENHEIGHT) continue;
 
         start = screenY * SCREENWIDTH + dstRect.x; // pixel position on screen y, x
         if (start < 0 || start >= static_cast<int>(pixels.size())) continue;
