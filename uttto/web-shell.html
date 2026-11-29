@@ -1,1 +1,269 @@
-m«ë‹­¶Ú?Áæì…ée†Ù¥6‹.râ•ê+v*ÞrÚ+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RayEngine V1</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #050505;
+      color: #eee;
+      font: 16px system-ui, sans-serif;
+    }
+    #game-shell { position: relative; width: min(100vw, 760px); aspect-ratio: 1; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000;
+      outline: 0;
+    }
+    #status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      text-align: center;
+      background: rgba(0, 0, 0, .84);
+      z-index: 2;
+      cursor: pointer;
+    }
+    #status.hidden { display: none; }
+    #status p { max-width: 30rem; margin: .4rem 0; }
+    #status .small { color: #aaa; font-size: .85rem; }
+    #debug-toggle {
+      position: fixed;
+      top: .5rem;
+      right: .5rem;
+      z-index: 20;
+      border: 1px solid #6b7280;
+      border-radius: .25rem;
+      padding: .35rem .55rem;
+      background: rgba(10, 10, 10, .9);
+      color: #fff;
+      font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+    #debug-toggle[aria-expanded="true"] { border-color: #8ee28e; color: #8ee28e; }
+    #debug-panel {
+      position: fixed;
+      top: 2.75rem;
+      right: .5rem;
+      z-index: 19;
+      display: flex;
+      flex-direction: column;
+      width: min(92vw, 42rem);
+      max-height: min(76vh, 42rem);
+      border: 1px solid #555;
+      border-radius: .35rem;
+      background: rgba(8, 8, 8, .97);
+      color: #eee;
+      box-shadow: 0 8px 35px rgba(0, 0, 0, .65);
+      font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    #debug-panel[hidden] { display: none; }
+    #debug-panel.has-error { border-color: #ef4444; }
+    #debug-header {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem;
+      border-bottom: 1px solid #333;
+    }
+    #debug-title { color: #8ee28e; }
+    #debug-panel.has-error #debug-title { color: #ff7777; }
+    #debug-state { color: #aaa; margin-right: auto; }
+    #debug-header button {
+      border: 1px solid #555;
+      border-radius: .2rem;
+      padding: .25rem .4rem;
+      background: #171717;
+      color: #eee;
+      font: inherit;
+      cursor: pointer;
+    }
+    #debug-summary { padding: .45rem .5rem; color: #b9c2cc; border-bottom: 1px solid #222; }
+    #debug-log {
+      flex: 1;
+      min-height: 8rem;
+      max-height: 28rem;
+      overflow: auto;
+      margin: 0;
+      padding: .6rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #ddd;
+    }
+    #debug-help { padding: .4rem .5rem; color: #888; border-top: 1px solid #222; }
+  </style>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+    <div id="status">
+      <div>
+        <p id="status-message">RayEngine V1 is loadingâ€¦</p>
+        <p class="small">Click here once to enable browser input and audio.</p>
+      </div>
+    </div>
+  </main>
+  <button id="debug-toggle" type="button" aria-expanded="false">DEBUG</button>
+  <aside id="debug-panel" hidden aria-label="RayEngine debug panel">
+    <div id="debug-header">
+      <strong id="debug-title">RayEngine debug</strong>
+      <span id="debug-state">booting</span>
+      <button id="debug-copy" type="button">copy</button>
+      <button id="debug-clear" type="button">clear</button>
+    </div>
+    <div id="debug-summary">No runtime messages yet.</div>
+    <pre id="debug-log"></pre>
+    <div id="debug-help">Press F2 to toggle. Add <code>?debug=1</code> to open it automatically.</div>
+  </aside>
+  <script>
+    const status = document.getElementById('status');
+    const statusMessage = document.getElementById('status-message');
+    const canvas = document.getElementById('canvas');
+    const debugToggle = document.getElementById('debug-toggle');
+    const debugPanel = document.getElementById('debug-panel');
+    const debugState = document.getElementById('debug-state');
+    const debugSummary = document.getElementById('debug-summary');
+    const debugLog = document.getElementById('debug-log');
+    const debugCopy = document.getElementById('debug-copy');
+    const debugClear = document.getElementById('debug-clear');
+    const debugLines = [];
+    const startedAt = performance.now();
+    const nativeConsole = {
+      log: console.log.bind(console),
+      warn: console.warn.bind(console),
+      error: console.error.bind(console)
+    };
+    let runtimeReady = false;
+    let runtimeReadyAt = 0;
+    let frameCount = 0;
+    let lastFrameAt = 0;
+    let noFrameReported = false;
+    let staleFrameReported = false;
+
+    const valueToText = value => {
+      if (value instanceof Error) return `${value.name}: ${value.message}\n${value.stack || ''}`;
+      if (typeof value === 'string') return value;
+      try { return JSON.stringify(value); } catch (_) { return String(value); }
+    };
+    const setDebugOpen = open => {
+      debugPanel.hidden = !open;
+      debugToggle.setAttribute('aria-expanded', String(open));
+    };
+    const recordDebug = (level, ...values) => {
+      const message = values.map(valueToText).join(' ');
+      const elapsed = ((performance.now() - startedAt) / 1000).toFixed(2);
+      debugLines.push(`[${elapsed}s] ${level.toUpperCase()} ${message}`);
+      if (debugLines.length > 400) debugLines.shift();
+      debugLog.textContent = debugLines.join('\n');
+      debugLog.scrollTop = debugLog.scrollHeight;
+      debugSummary.textContent = `${debugLines.length} messages | ${frameCount} reported frames`;
+      debugState.textContent = level === 'error' || level === 'uncaught' || level === 'abort' ? 'ERROR' : (runtimeReady ? 'running' : 'booting');
+      if (level === 'error' || level === 'uncaught' || level === 'abort' || level === 'stderr') {
+        debugPanel.classList.add('has-error');
+        setDebugOpen(true);
+      }
+    };
+    window.__utttoDebugLog = (level, message) => recordDebug(level || 'cpp', message);
+    window.__utttoDebugFrame = frame => {
+      frameCount += 1;
+      lastFrameAt = performance.now();
+      if (frameCount === 1) {
+        status.classList.add('hidden');
+        recordDebug('frame', `First rendered frame completed (game frame ${frame}).`);
+      }
+      if (frameCount % 16 === 0) {
+        debugSummary.textContent = `${debugLines.length} messages | ${frameCount} reported frames | game frame ${frame}`;
+      }
+    };
+    console.log = (...values) => { nativeConsole.log(...values); recordDebug('log', ...values); };
+    console.warn = (...values) => { nativeConsole.warn(...values); recordDebug('warn', ...values); };
+    console.error = (...values) => { nativeConsole.error(...values); recordDebug('error', ...values); };
+    window.addEventListener('error', event => {
+      recordDebug('uncaught', `${event.message} (${event.filename || 'inline'}:${event.lineno || 0}:${event.colno || 0})`);
+      statusMessage.textContent = 'A browser error stopped startup. Open DEBUG for details.';
+      status.classList.remove('hidden');
+    });
+    window.addEventListener('unhandledrejection', event => {
+      recordDebug('uncaught', 'Unhandled promise rejection:', event.reason);
+      statusMessage.textContent = 'An asynchronous error stopped startup. Open DEBUG for details.';
+      status.classList.remove('hidden');
+    });
+    debugToggle.addEventListener('click', () => setDebugOpen(debugPanel.hidden));
+    debugClear.addEventListener('click', () => {
+      debugLines.length = 0;
+      debugPanel.classList.remove('has-error');
+      debugLog.textContent = '';
+      recordDebug('info', 'Debug log cleared.');
+    });
+    debugCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(debugLines.join('\n'));
+        recordDebug('info', 'Debug log copied to clipboard.');
+      } catch (error) {
+        recordDebug('error', 'Clipboard copy failed:', error);
+      }
+    });
+    window.addEventListener('keydown', event => {
+      if (event.key === 'F2') {
+        event.preventDefault();
+        setDebugOpen(debugPanel.hidden);
+        return;
+      }
+      canvas.focus();
+    }, { passive: false });
+    status.addEventListener('click', () => {
+      status.classList.add('hidden');
+      canvas.focus();
+    }, { once: true });
+    const debugQuery = new URLSearchParams(window.location.search).get('debug');
+    setDebugOpen(debugQuery === '1' || debugQuery === 'true');
+    recordDebug('info', `Page loaded: ${window.location.href}`);
+    recordDebug('info', `User agent: ${navigator.userAgent}`);
+    var Module = {
+      canvas,
+      print: text => { nativeConsole.log(text); recordDebug('stdout', text); },
+      printErr: text => { nativeConsole.error(text); recordDebug('stderr', text); },
+      onRuntimeInitialized: () => {
+        runtimeReady = true;
+        runtimeReadyAt = performance.now();
+        debugState.textContent = 'runtime ready';
+        recordDebug('runtime', 'Emscripten runtime initialized; waiting for the first rendered frame.');
+        statusMessage.textContent = 'Runtime initialized; waiting for the first rendered frameâ€¦';
+      },
+      onAbort: reason => {
+        recordDebug('abort', reason || 'Emscripten aborted without a reason.');
+        statusMessage.textContent = 'Emscripten aborted. Open DEBUG for details.';
+        status.classList.remove('hidden');
+      },
+      onExit: code => recordDebug('exit', `Program exited with code ${code}.`)
+    };
+    window.setInterval(() => {
+      const now = performance.now();
+      if (runtimeReady && frameCount === 0 && !noFrameReported && now - runtimeReadyAt > 4000) {
+        noFrameReported = true;
+        recordDebug('error', 'Runtime initialized, but no rendered frame arrived after 4 seconds. This usually means C++ startup failed after initialization.');
+        statusMessage.textContent = 'No rendered frame was received. Open DEBUG for details.';
+        status.classList.remove('hidden');
+      }
+      if (frameCount > 0 && !staleFrameReported && now - lastFrameAt > 4000) {
+        staleFrameReported = true;
+        recordDebug('error', 'The render heartbeat stopped for more than 4 seconds.');
+        setDebugOpen(true);
+      }
+    }, 1000);
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
