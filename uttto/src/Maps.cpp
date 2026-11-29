@@ -66,22 +66,6 @@ map<string, MapObj*> InitializeMapObjects() {
 	//Ceiling* testCeiling = new TestCeiling();
 	//Ceiling* ceramicCeiling = new CeramicCeiling();
 
-	//DEFINE ENTITIES
-	Barrel* barrel = new Barrel();
-	Pillar* pillar = new Pillar();
-	Statue* statue = new Statue();
-	Fish* fish = new Fish();
-	Tree* tree0 = new Tree();
-	Tree* tree1 = new Tree( 1);
-	Plush* bluePlush = new Plush();
-	Plush* redPlush = new Plush( 1);
-	Plush* greenPlush = new Plush( 2);
-	Machine* machine = new Machine();
-	Tongue* tongue = new Tongue();
-	Arcade* arcade = new Arcade();
-	StopSign* stopSign = new StopSign();
-	Horse* horse = new Horse();
-
 	/*
 	//for each map, create a map object:
 	// define its imgPath
