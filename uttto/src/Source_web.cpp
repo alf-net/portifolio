@@ -212,19 +212,6 @@ static void renderFrame(void* userdata) {
     SDL_RenderPresent(runtime.renderer);
     traceStage("after present");
 
-#ifdef __EMSCRIPTEN__
-    if (game.frame == 1) {
-        reportBrowser("First C++ render frame completed.");
-    }
-    if (game.frame == 1 || game.frame % 16 == 0) {
-        EM_ASM({
-            if (typeof window !== 'undefined' && window.__utttoDebugFrame) {
-                window.__utttoDebugFrame($0);
-            }
-        }, game.frame);
-    }
-#endif
-
     runtime.frameTime = SDL_GetTicks() - startTicks;
 #ifndef __EMSCRIPTEN__
     if (runtime.frameTime < minFrameTime) {
@@ -247,7 +234,27 @@ static void renderFrame(void* userdata) {
     runtime.healthString = "HP: " + to_string((int)game.player->health);
     runtime.energyString = "EN: " + to_string((int)game.player->energy);
     runtime.moveString = game.player->moves[game.player->moveIndex]->name;
+#ifdef __EMSCRIPTEN__
+    // HUD text does not need to be rebuilt on every animation frame. Doing
+    // so repeatedly destroys and recreates SDL textures in the browser.
+    if (game.frame == 1 || game.frame % 8 == 0) {
+        if (game.frame == 1) reportBrowser("Frame 1: before HUD refresh");
+        refreshTextTextures(runtime);
+        if (game.frame == 1) reportBrowser("Frame 1: after HUD refresh");
+    }
+    if (game.frame == 1) {
+        reportBrowser("First C++ render frame completed.");
+    }
+    if (game.frame == 1 || game.frame % 16 == 0) {
+        EM_ASM({
+            if (typeof window !== 'undefined' && window.__utttoDebugFrame) {
+                window.__utttoDebugFrame($0);
+            }
+        }, game.frame);
+    }
+#else
     refreshTextTextures(runtime);
+#endif
 }
 
 int main() {
