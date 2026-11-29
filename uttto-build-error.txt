@@ -1,0 +1,97 @@
+shared:INFO: (Emscripten: Running sanity checks)
+ports:INFO: retrieving port: zlib from https://github.com/madler/zlib/archive/refs/tags/v1.4.tar.gz
+ports:INFO: unpacking port: zlib
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libz.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libz.a" for subsequent builds)
+system_libs:INFO: compiled 15 inputs in 0.72s
+cache:INFO:  - ok
+ports:INFO: retrieving port: freetype from https://github.com/freetype/freetype/archive/VER-2-14-3.zip
+ports:INFO: unpacking port: freetype
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libfreetype.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libfreetype.a" for subsequent builds)
+system_libs:INFO: compiled 42 inputs in 2.97s
+cache:INFO:  - ok
+ports:INFO: retrieving port: harfbuzz from https://github.com/harfbuzz/harfbuzz/releases/download/3.2.0/harfbuzz-3.2.0.tar.xz
+ports:INFO: unpacking port: harfbuzz
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libharfbuzz.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libharfbuzz.a" for subsequent builds)
+system_libs:INFO: compiled 55 inputs in 13.75s
+cache:INFO:  - ok
+ports:INFO: retrieving port: mpg123 from https://www.mpg123.de/download/mpg123-1.26.2.tar.bz2
+ports:INFO: unpacking port: mpg123
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libmpg123.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libmpg123.a" for subsequent builds)
+system_libs:INFO: compiled 27 inputs in 1.38s
+cache:INFO:  - ok
+ports:INFO: retrieving port: sdl2 from https://github.com/libsdl-org/SDL/archive/release-2.32.10.zip
+ports:INFO: unpacking port: sdl2
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libSDL2.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libSDL2.a" for subsequent builds)
+system_libs:INFO: compiled 119 inputs in 6.08s
+cache:INFO:  - ok
+ports:INFO: retrieving port: sdl2_ttf from https://github.com/libsdl-org/SDL_ttf/archive/release-2.20.2.zip
+ports:INFO: unpacking port: sdl2_ttf
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libSDL2_ttf.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libSDL2_ttf.a" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.46s
+cache:INFO:  - ok
+ports:INFO: retrieving port: sdl2_mixer from https://github.com/libsdl-org/SDL_mixer/archive/release-2.8.0.zip
+ports:INFO: unpacking port: sdl2_mixer
+cache:INFO: generating port: sysroot/lib/wasm32-emscripten/lto/libSDL2_mixer-mp3.a... (this will be cached in "/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten/lto/libSDL2_mixer-mp3.a" for subsequent builds)
+system_libs:INFO: compiled 34 inputs in 1.39s
+cache:INFO:  - ok
+In file included from uttto/src/Source_web.cpp:14:
+uttto/src/Config.h:58:20: warning: use of infinity via a macro is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+   58 | const double INF = INFINITY;
+      |                    ^
+uttto/src/Config.h:58:20: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+   58 | const double INF = INFINITY;
+      |                    ^~~~~~~~
+/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/math.h:16:19: note: expanded from macro 'INFINITY'
+   16 | #define INFINITY  __builtin_inff()
+      |                   ^~~~~~~~~~~~~~~~
+In file included from uttto/src/Source_web.cpp:15:
+In file included from uttto/src/Maps.h:3:
+In file included from uttto/src/Wall.h:7:
+uttto/src/Entity.h:118:9: warning: 'update' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  118 |     int update();
+      |         ^
+uttto/src/Entity.h:53:17: note: overridden virtual function is here
+   53 |     virtual int update();
+      |                 ^
+uttto/src/Entity.h:137:9: warning: 'update' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  137 |     int update();
+      |         ^
+uttto/src/Entity.h:53:17: note: overridden virtual function is here
+   53 |     virtual int update();
+      |                 ^
+uttto/src/Entity.h:150:9: warning: 'update' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  150 |     int update();
+      |         ^
+uttto/src/Entity.h:53:17: note: overridden virtual function is here
+   53 |     virtual int update();
+      |                 ^
+uttto/src/Entity.h:163:9: warning: 'update' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  163 |     int update();
+      |         ^
+uttto/src/Entity.h:53:17: note: overridden virtual function is here
+   53 |     virtual int update();
+      |                 ^
+uttto/src/Entity.h:197:9: warning: 'update' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+  197 |     int update();
+      |         ^
+uttto/src/Entity.h:53:17: note: overridden virtual function is here
+   53 |     virtual int update();
+      |                 ^
+uttto/src/Source_web.cpp:270:54: error: use of undeclared identifier 'SDL_GetRendererName'; did you mean 'SDL_GetRenderer'?
+  270 |     reportBrowser(string("SDL renderer created: ") + SDL_GetRendererName(runtime.renderer));
+      |                                                      ^~~~~~~~~~~~~~~~~~~
+      |                                                      SDL_GetRenderer
+/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/SDL2/SDL_render.h:263:40: note: 'SDL_GetRenderer' declared here
+  263 | extern DECLSPEC SDL_Renderer * SDLCALL SDL_GetRenderer(SDL_Window * window);
+      |                                        ^
+uttto/src/Source_web.cpp:270:74: error: cannot initialize a parameter of type 'SDL_Window *' (aka 'struct SDL_Window *') with an lvalue of type 'SDL_Renderer *' (aka 'struct SDL_Renderer *')
+  270 |     reportBrowser(string("SDL renderer created: ") + SDL_GetRendererName(runtime.renderer));
+      |                                                                          ^~~~~~~~~~~~~~~~
+/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/SDL2/SDL_render.h:142:8: note: 'SDL_Renderer' is not defined, but forward declared here; conversion would be valid if it was derived from 'SDL_Window'
+  142 | struct SDL_Renderer;
+      |        ^
+/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/SDL2/SDL_render.h:263:69: note: passing argument to parameter 'window' here
+  263 | extern DECLSPEC SDL_Renderer * SDLCALL SDL_GetRenderer(SDL_Window * window);
+      |                                                                     ^
+7 warnings and 2 errors generated.
+em++: error: '/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/bin/clang++ -target wasm32-unknown-emscripten -fignore-exceptions -mllvm -combiner-global-alias-analysis=false -mllvm -enable-emscripten-sjlj -mllvm -disable-lsr --sysroot=/home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot -isystem /home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/freetype2 -isystem /home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/harfbuzz -isystem /home/runner/work/_temp/1bc020a2-d656-431a-914b-4dce34747734/emsdk-main/upstream/emscripten/cache/sysroot/include/SDL2 -DTTF_USE_HARFBUZZ=1 -Xclang -iwithsysroot/include/compat -std=c++17 -O3 -flto -ffast-math -Iuttto/src -c uttto/src/Source_web.cpp -o /tmp/emscripten_temp_l5es4zhg/Source_web.o -dumpdir game/index.html-' failed (returned 1)
