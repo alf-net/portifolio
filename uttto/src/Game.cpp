@@ -902,7 +902,9 @@ void Game::drawWalls(SDL_Renderer* renderer) {
         }
 
         doubleBreak = false;
-        while (true) { //increment current ray each loop
+        int raySteps = 0;
+        constexpr int maxRaySteps = 128;
+        while (raySteps++ < maxRaySteps) { //increment current ray each loop
             if (sliceBuffer[i].size() >= 32) {
                 break;
             }
@@ -1002,6 +1004,16 @@ void Game::drawWalls(SDL_Renderer* renderer) {
 
             if (doubleBreak) { break; }
         }//end of while
+
+        if (raySteps >= maxRaySteps) {
+            static bool reportedRayGuard = false;
+            if (!reportedRayGuard) {
+                reportedRayGuard = true;
+                std::cerr << "drawWalls stopped a ray after " << maxRaySteps
+                          << " steps; check the debug panel for the render stage."
+                          << std::endl;
+            }
+        }
     }
 }
 

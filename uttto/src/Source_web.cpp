@@ -139,6 +139,18 @@ static void renderFrame(void* userdata) {
     if (!runtime.running) return;
 
     Game& game = *runtime.game;
+    const bool traceFirstFrame = (game.frame == 0);
+    auto traceStage = [&](const char* stage) {
+#ifdef __EMSCRIPTEN__
+        if (traceFirstFrame) {
+            reportBrowser(string("Frame 1: ") + stage);
+        }
+#else
+        (void)stage;
+#endif
+    };
+
+    traceStage("before simulation");
     game.collisions.clear();
     game.getCollisions();
     game.applyEntityVelocity();
@@ -147,16 +159,24 @@ static void renderFrame(void* userdata) {
     game.updateWalls();
     game.updateEntities();
     game.frame++;
+    traceStage("after simulation");
 
+    traceStage("before background");
     game.drawBackground(runtime.renderer);
+    traceStage("after background");
+    traceStage("before walls");
     game.drawWalls(runtime.renderer);
+    traceStage("after walls");
 
+    traceStage("before entities");
     for (size_t i = 0; i < game.loadedChunks.size(); i++) {
         for (size_t j = 0; j < game.loadedChunks[i].size(); j++) {
             game.drawEntities(runtime.renderer, game.loadedChunks[i][j]);
         }
     }
+    traceStage("after entities");
 
+    traceStage("before slices");
     for (size_t i = 0; i < game.sliceBuffer.size(); i++) {
         game.sortSlices(static_cast<int>(i));
         for (Slice* slice : game.sliceBuffer[i]) {
@@ -167,11 +187,17 @@ static void renderFrame(void* userdata) {
         }
         game.sliceBuffer[i].clear();
     }
+    traceStage("after slices");
 
+    traceStage("before ceiling");
     game.drawCeiling(runtime.renderer);
+    traceStage("after ceiling");
+    traceStage("before floor");
     game.drawFloor(runtime.renderer);
+    traceStage("after floor");
     SDL_UpdateTexture(runtime.screenLayerTexture, nullptr, game.pixels.data(),
                       SCREENWIDTH * sizeof(Uint32));
+    traceStage("after screen texture update");
     game.drawDamageText(runtime.renderer, runtime.screenLayerTexture);
     std::fill(game.pixels.begin(), game.pixels.end(), 0);
 
@@ -184,6 +210,7 @@ static void renderFrame(void* userdata) {
     SDL_RenderCopy(runtime.renderer, runtime.energyTexture, nullptr, &runtime.energyRect);
     SDL_RenderCopy(runtime.renderer, runtime.moveTextTexture, nullptr, &runtime.moveRect);
     SDL_RenderPresent(runtime.renderer);
+    traceStage("after present");
 
 #ifdef __EMSCRIPTEN__
     if (game.frame == 1) {
