@@ -73,6 +73,18 @@
       height: 40px;
     }
 
+
+    .uttto-link {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 7;
+      color: white;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 18px;
+      text-decoration: underline;
+      text-shadow: 1px 1px 2px black;
+    }
     .feedback-link {
       position: fixed;
       z-index: 4;
@@ -139,10 +151,11 @@
       document.addEventListener("touchstart", () => audio.play(), { once: true });
     });
   </script>
+  <a class="uttto-link" href="game/">uttto</a>
   <a class="feedback-link" href="lmk.html">have you been touched by our website? let us know!</a>
   <script>
     document.addEventListener("click", (event) => {
-      if (event.target.closest("#message-image-link")) return;
+      if (event.target.closest("#message-image-link, .uttto-link")) return;
       window.location.reload();
     });
   </script>
