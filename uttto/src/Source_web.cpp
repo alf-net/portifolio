@@ -253,10 +253,21 @@ int main() {
     runtime.renderer = SDL_CreateRenderer(
         runtime.window, -1, SDL_RENDERER_ACCELERATED);
     if (!runtime.renderer) {
+        reportBrowser(string("Accelerated SDL renderer unavailable: ") + SDL_GetError());
+        SDL_ClearError();
+        runtime.renderer = SDL_CreateRenderer(
+            runtime.window, -1, SDL_RENDERER_SOFTWARE);
+    }
+    if (!runtime.renderer) {
+        reportBrowser(string("Software SDL renderer unavailable: ") + SDL_GetError());
+        SDL_ClearError();
+        runtime.renderer = SDL_CreateRenderer(runtime.window, -1, 0);
+    }
+    if (!runtime.renderer) {
         reportBrowser(string("SDL_CreateRenderer failed: ") + SDL_GetError());
         return 1;
     }
-    reportBrowser("SDL renderer created.");
+    reportBrowser(string("SDL renderer created: ") + SDL_GetRendererName(runtime.renderer));
 
     runtime.screenLayerTexture = SDL_CreateTexture(
         runtime.renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
