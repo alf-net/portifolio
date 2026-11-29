@@ -131,6 +131,9 @@
     const status = document.getElementById('status');
     const statusMessage = document.getElementById('status-message');
     const canvas = document.getElementById('canvas');
+    const buildVersion = '__UTTTO_BUILD_VERSION__';
+    const requestedVersion = new URLSearchParams(window.location.search).get('v') || buildVersion;
+    const assetVersion = requestedVersion ? `?v=${encodeURIComponent(requestedVersion)}` : '';
     const debugToggle = document.getElementById('debug-toggle');
     const debugPanel = document.getElementById('debug-panel');
     const debugState = document.getElementById('debug-state');
@@ -233,6 +236,10 @@
     recordDebug('info', `User agent: ${navigator.userAgent}`);
     var Module = {
       canvas,
+      locateFile: (path, prefix) => {
+        if (path.endsWith('.wasm') || path.endsWith('.data')) return `${prefix}${path}${assetVersion}`;
+        return `${prefix}${path}`;
+      },
       print: text => { nativeConsole.log(text); recordDebug('stdout', text); },
       printErr: text => { nativeConsole.error(text); recordDebug('stderr', text); },
       onRuntimeInitialized: () => {
