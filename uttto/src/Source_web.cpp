@@ -267,7 +267,7 @@ int main() {
         reportBrowser(string("SDL_CreateRenderer failed: ") + SDL_GetError());
         return 1;
     }
-    reportBrowser(string("SDL renderer created: ") + SDL_GetRendererName(runtime.renderer));
+    reportBrowser("SDL renderer created.");
 
     runtime.screenLayerTexture = SDL_CreateTexture(
         runtime.renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
